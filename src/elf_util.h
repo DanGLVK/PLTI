@@ -55,4 +55,6 @@ bool elfutil_get_addr_protection(const struct elf_image *elf, uintptr_t addr, in
 
 bool elfutil_get_vma_boundaries(const struct elf_image *elf, uintptr_t addr, uintptr_t *vma_start, size_t *vma_len);
 
+bool elfutil_find_symbol(const struct elf_image *elf, const char *name, uintptr_t *out_addr);
+
 #endif /* PLTI_ELF_UTIL_H */

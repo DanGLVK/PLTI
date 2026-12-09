@@ -615,6 +615,28 @@ size_t elfutil_find_plt_addr_by_prefix(const struct elf_image *elf, const char *
   return elfutil_internal_find_plt_addr(elf, name_prefix, true, out_addrs);
 }
 
+bool elfutil_find_symbol(const struct elf_image *elf, const char *name, uintptr_t *out_addr) {
+  if (!elf || !elf->dyn_sym_ || !elf->dyn_str_ || !name || !out_addr) return false;
+
+  uint32_t idx = 0;
+  if (elf->bloom_) {
+    idx = elfutil_gnu_lookup(elf, name);
+  } else if (elf->bucket_) {
+    idx = elfutil_elf_lookup(elf, name);
+  } else {
+    idx = elfutil_linear_lookup(elf, name);
+  }
+
+  if (idx == 0) return false;
+
+  const ElfW(Sym) *sym = elf->dyn_sym_ + idx;
+  if (sym->st_value == 0) return false;
+
+  *out_addr = elf->bias_addr_ + sym->st_value;
+
+  return true;
+}
+
 bool elfutil_get_vma_boundaries(const struct elf_image *elf, uintptr_t addr, uintptr_t *vma_start, size_t *vma_len) {
   if (!elf || !elf->header_ || !elf->program_header_ || elf->header_->e_phnum == 0) return false;
 

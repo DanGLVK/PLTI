@@ -37,6 +37,9 @@ bool plti_remove_hook(struct plti *ctx, const char *lib_name, const char *name, 
 
 bool plti_remove_hook_by_prefix(struct plti *ctx, const char *lib_name, const char *name_prefix, void **original_callback);
 
+/* Resolve a dynamic symbol value from an already added library. */
+void *plti_find_symbol(struct plti *ctx, const char *lib_name, const char *name);
+
 bool plti_deinit(struct plti *ctx);
 
 #endif /* PLTI_H */

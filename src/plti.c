@@ -190,6 +190,22 @@ static void *reserve_high_memory(size_t size) {
   return MAP_FAILED;
 }
 
+void *plti_find_symbol(struct plti *ctx, const char *lib_name, const char *name) {
+  if (!ctx || !lib_name || !name) return NULL;
+
+  for (size_t i = 0; i < ctx->elf_image_count; i++) {
+    struct elf_info *info = &ctx->elf_infos[i];
+    if (!info->path || !strstr(info->path, lib_name)) continue;
+
+    uintptr_t addr = 0;
+    if (!elfutil_find_symbol(&info->elf, name, &addr)) continue;
+
+    return (void *)addr;
+  }
+
+  return NULL;
+}
+
 static bool plti_internal_set_got_entry(struct elf_info *info, uintptr_t got_addr, void *new_val) {
   struct elf_image *elf = &info->elf;
   int restore_prot = 0;
